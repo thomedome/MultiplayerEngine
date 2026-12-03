@@ -9,20 +9,25 @@
 #include <vector>
 
 #include "../Components/TransformComponent.h"
+#include "../Enums.h"
 
 class Node {
     std::string Name;
-    TransformComponent Transform {};
+    TransformComponent Transform{};
     std::vector<std::unique_ptr<Node>> Children;
+    Node* Parent = nullptr;
 
-    Node *Parent;
 
-    Node(const std::string name, const Vec3 position, Node* parent)
-    :
-    Name(name),
-    Transform({position, {0, 0, 0}, {1, 1, 1}}),
-    Parent(parent)
+public:
+    Node(std::string name, Vec3 position = {0, 0, 0}, Node* parent = nullptr)
+        : Name(std::move(name)),
+          Transform{position},
+          Parent(parent)
     {}
+
+    static Node* AddChild(NodeType nt);
+    Vec3 GetPosition();
+    void PrintChildren();
 };
 
 

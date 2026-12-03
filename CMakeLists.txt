@@ -7,4 +7,5 @@ add_executable(untitled1 main.cpp
         Headers/DataTypes/Vec3.h
         Headers/Components/TransformComponent.h
         Headers/Classes/Node.cpp
-        Headers/Classes/Node.h)
+        Headers/Classes/Node.h
+        Headers/Enums.h)
