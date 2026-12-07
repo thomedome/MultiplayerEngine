@@ -8,10 +8,9 @@
 
 Node* Node::AddChild(const std::string& name, NodeType nt) {
     std::unique_ptr<Node> newNode = std::make_unique<Node>(name, Vec3{0, 0, 0}, this, nt); // Create new Node
-    Children.push_back(std::move(newNode)); // Add to children &
-
     Node* child = newNode.get();
 
+    Children.push_back(std::move(newNode)); // Add to children &
     return child;
 };
 
@@ -60,4 +59,20 @@ Node* Node::FindChild(const std::string &name) {
 
 Node* Node::GetParent() {
     return Parent;
+}
+
+void Node::Destroy() {
+    shouldBeDestroyed = true;
+}
+
+bool Node::getInGCQueue() {
+    return shouldBeDestroyed;
+}
+
+NodeType Node::GetNodeType() {
+    return nt;
+}
+
+Vec3 Node::GetScale() {
+    return LocalTransform.Scale;
 }

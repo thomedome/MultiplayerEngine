@@ -21,6 +21,7 @@ add_executable(untitled1
         Headers/Classes/Node.cpp
         Headers/Classes/Node.h
         Headers/Enums.h
+        config.h
 )
 
 target_link_libraries(untitled1 PRIVATE raylib)

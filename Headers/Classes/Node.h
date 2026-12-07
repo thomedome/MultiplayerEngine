@@ -20,6 +20,7 @@ class Node {
     std::vector<std::unique_ptr<Node>> Children;
     NodeType nt;
     Node* Parent = nullptr;
+    bool shouldBeDestroyed = false;
 
 public:
     std::string Name;
@@ -38,6 +39,13 @@ public:
     void PrintChildren(); // Debug to list all children & position
     void SetPosition(const Vec3& position); // Directly Set Transform
     void MovePosition(const Vec3& position); // Add onto Transform
+    void Destroy();
+    bool getInGCQueue();
+
+    NodeType GetNodeType();
+
+    Vec3 GetScale();
+
     Node* FindChild(const std::string& name);
 
     Node *GetParent();
