@@ -4,13 +4,60 @@
 
 #include "Node.h"
 
-Node* Node::AddChild(NodeType nt) {
-    Node newNode {"NewNode"};
-    Node* childPointer = &newNode;
-    return childPointer;
+#include <iostream>
+
+Node* Node::AddChild(const std::string& name, NodeType nt) {
+    std::unique_ptr<Node> newNode = std::make_unique<Node>(name, Vec3{0, 0, 0}, this, nt); // Create new Node
+    Children.push_back(std::move(newNode)); // Add to children &
+
+    Node* child = newNode.get();
+
+    return child;
 };
 
 Vec3 Node::GetPosition() {
-    Vec3 Position {Transform.Position};
-    return Position;
+    Vec3 ParentPosition {WorldTransform.Position};
+    Vec3 LocalPoisition {LocalTransform.Position};
+    return ParentPosition + LocalPoisition;
+}
+
+void Node::RecursiveMovePosition(const Vec3& position) {
+    LocalTransform.Position = LocalTransform.Position + position;
+    for (auto& child : Children) {
+        child->RecursiveMovePosition(position);
+    }
+}
+
+void Node::MovePosition(const Vec3 &position) { // Moves local pos
+    RecursiveMovePosition(position);
+}
+
+std::vector<std::unique_ptr<Node>>& Node::GetChildren() {
+    return Children;
+}
+
+void Node::PrintChildren() {
+    for (auto& child : Children) {
+        Vec3 tempPos = child->GetPosition();
+        std::cout << child->Name << " : " << tempPos.x << ", " << tempPos.y << ", " << tempPos.x << std::endl;
+    }
+}
+
+void Node::listInformation() {
+    std::cout << this->Name << std::endl;
+    std::cout << "Position: " << this->GetPosition().x << ", " << this->GetPosition().y << ", " << this->GetPosition().z << std::endl;
+}
+
+Node* Node::FindChild(const std::string &name) {
+
+    for (auto& child : Children) {
+        if (child->Name == name) {
+            return child.get();
+        }
+    }
+    return nullptr;
+}
+
+Node* Node::GetParent() {
+    return Parent;
 }

@@ -11,23 +11,39 @@
 #include "../Components/TransformComponent.h"
 #include "../Enums.h"
 
+// Notes
+// Total Transform = Transform + LocalTransform
+
 class Node {
-    std::string Name;
-    TransformComponent Transform{};
+    TransformComponent WorldTransform{}; // Parent Position (the default position when spawning a descendant, is TotalTransform)
+    TransformComponent LocalTransform{}; // Transform adjusted from parent
     std::vector<std::unique_ptr<Node>> Children;
+    NodeType nt;
     Node* Parent = nullptr;
 
-
 public:
-    Node(std::string name, Vec3 position = {0, 0, 0}, Node* parent = nullptr)
+    std::string Name;
+
+    Node(std::string name, Vec3 position = {0, 0, 0}, Node* parent = nullptr, NodeType nt = NodeType::Part)
         : Name(std::move(name)),
-          Transform{position},
-          Parent(parent)
+          WorldTransform{position},
+          Parent(parent),
+          nt(nt)
     {}
 
-    static Node* AddChild(NodeType nt);
-    Vec3 GetPosition();
-    void PrintChildren();
+    Node* AddChild(const std::string& name, NodeType nt);
+    Vec3 GetPosition(); // returns transform + local transform position
+    void RecursiveMovePosition(const Vec3 &position);
+
+    void PrintChildren(); // Debug to list all children & position
+    void SetPosition(const Vec3& position); // Directly Set Transform
+    void MovePosition(const Vec3& position); // Add onto Transform
+    Node* FindChild(const std::string& name);
+
+    Node *GetParent();
+
+    std::vector<std::unique_ptr<Node>>& GetChildren();
+    void listInformation();
 };
 
 
