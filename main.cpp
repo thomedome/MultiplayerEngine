@@ -5,6 +5,7 @@
 #include "config.h"
 
 #include "Headers/Classes/Node.h"
+#include "Headers/Classes/MoveGizmo.h"
 
 // General warning to ye who reading this
 // I made a Vec3 Data Type before importing raylib which has a Vector3 struct already
@@ -40,28 +41,6 @@ std::vector<Node*> getAllNodes(Node* root) {
     return result;
 }
 
-bool intersectHorizontalPlane(Ray ray, float planeY, Vector3& hit)
-{
-    if (std::abs(ray.direction.y) < 0.0001f) { // Check if ray is parallel to the plane
-        return false;
-    }
-
-    float t = (planeY - ray.position.y) / ray.direction.y;
-
-    if (t < 0.f)
-    {
-        return false; // Intersection is behind the ray
-    }
-
-    hit = {
-        ray.position.x + ray.direction.x * t,
-        planeY,
-        ray.position.z + ray.direction.z * t
-    };
-
-    return true;
-}
-
 int main() {
 
     InitWindow(ViewportWidth, ViewportHeight, "thomedome's game engine");
@@ -82,29 +61,10 @@ int main() {
     Node* SelectedNode {};
 
     // Gizmos Setup
-    bool isInteractingWithGizmo {false};
-
-    bool draggingX {false};
-    Vector3 dragStartPosition {};
-    Vector3 dragStartHit {};
-    float dragPlaneY = 0.f;
-
-    BoundingBox PositiveXMovementBounds { // placeholder data till gizmos actually created and called
-        Vector3 {
-            9999999,
-            9999999,
-            9999999
-        },
-        Vector3 {
-            9999999,
-            9999999,
-            9999999
-        }
-    };
+    MoveGizmo MovementGizmo {};
 
     // Basic Setup
     Node Root {"Playspace"};
-
     Node* TestingPart = Root.AddChild("Testing Part", NodeType::Part);
 
     while (!WindowShouldClose()) {
@@ -125,35 +85,10 @@ int main() {
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         {
             editorSelectionRay = GetScreenToWorldRay(mousePosition, camera);
-
-            draggingX = false;
-            isInteractingWithGizmo = false;
-
-            if (SelectedNode != nullptr)
-            {
-                RayCollision gizmoHit = GetRayCollisionBox(editorSelectionRay, PositiveXMovementBounds);
-
-                if (gizmoHit.hit)
-                {
-                    Vec3 position = SelectedNode->GetPosition();
-
-                    dragStartPosition = {position.x, position.y, position.z};
-                    dragPlaneY = position.y;
-
-                    draggingX = intersectHorizontalPlane(editorSelectionRay, dragPlaneY, dragStartHit);
-
-                    isInteractingWithGizmo = draggingX;
-                }
-            }
-
-            attemptSelectionRay = !isInteractingWithGizmo;
+            attemptSelectionRay = !TryBeginDrag(MovementGizmo, SelectedNode, editorSelectionRay);
         }
 
-        // If LMB was released this frame
-        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && isInteractingWithGizmo) {
-            draggingX = false;
-            isInteractingWithGizmo = false;
-        }
+        UpdateDrag(MovementGizmo, SelectedNode, GetScreenToWorldRay(mousePosition, camera));
 
         for (auto& object : getAllNodes(&Root)) {
 
@@ -182,8 +117,6 @@ int main() {
                     objectSelectedThisFrame = true;
                     std::cout << "Selected New Node!" << std::endl;
 
-                    // Cancel rest of loop as selected object found
-                    // attemptSelectionRay = false;
                 }
             }
 
@@ -195,29 +128,6 @@ int main() {
 
                 if (SelectedNode == object) {
                     DrawCubeWires({Position.x, Position.y, Position.z}, Scale.x, Scale.y, Scale.z, BLUE); // Highlight
-
-                    // Gizmos - Movement
-
-                    Vector3 posXPosition {Position.x + 2.f, Position.y, Position.z};
-
-                    if (draggingX) {
-                        DrawCube(posXPosition, MovementGizmoLong, MovementGizmoShort, MovementGizmoShort, MAROON); // Right Side X
-                    } else {
-                        DrawCube(posXPosition, MovementGizmoLong, MovementGizmoShort, MovementGizmoShort, RED); // Right Side X
-                    }
-
-                    PositiveXMovementBounds = {
-                        Vector3 {
-                            posXPosition.x - MovementGizmoLong / 2.f,
-                            posXPosition.y - MovementGizmoShort / 2.f,
-                            posXPosition.z - MovementGizmoShort / 2.f
-                        },
-                        Vector3 {
-                            posXPosition.x + MovementGizmoLong / 2.f,
-                            posXPosition.y + MovementGizmoShort / 2.f,
-                            posXPosition.z + MovementGizmoShort / 2.f
-                        }
-                    };
                 }
             }
 
@@ -230,20 +140,10 @@ int main() {
 
         if (!objectSelectedThisFrame && attemptSelectionRay) { SelectedNode = nullptr; } // Clear after confirming no objects clicked this frame
 
+        DrawMoveGizmo(MovementGizmo, SelectedNode);
+
         // Stop raycast check attempts
         attemptSelectionRay = false;
-
-        if (draggingX && SelectedNode != nullptr) {
-            Ray planarMovementRay {GetScreenToWorldRay(mousePosition, camera)};
-            Vector3 currentHit {};
-
-            if (intersectHorizontalPlane(planarMovementRay, dragPlaneY, currentHit)) {
-                float desiredXMovement = dragStartPosition.x + currentHit.x - dragStartHit.x;
-                float trueMovementX = desiredXMovement - SelectedNode->GetPosition().x;
-
-                SelectedNode->MovePosition({trueMovementX, 0, 0});
-            }
-        }
 
         DrawGrid(10, 1.0f);
 
