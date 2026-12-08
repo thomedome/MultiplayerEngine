@@ -10,4 +10,9 @@ constexpr int ViewportHeight = 600;
 
 constexpr float TestingPartMoveSpeed = 3.f;
 
+// Gizmo Sizing
+
+constexpr float MovementGizmoLong = 2.f;
+constexpr float MovementGizmoShort = .15f;
+
 #endif //UNTITLED1_CONFIG_H
