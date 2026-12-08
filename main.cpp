@@ -1,5 +1,4 @@
 #include <iostream>
-#include <sstream>
 #include "raylib.h"
 #include "config.h"
 
@@ -30,6 +29,13 @@ std::vector<Node*> getAllNodes(Node* root) {
     std::vector<Node*> result;
     recursiveGetNodes(root, result);
     return result;
+}
+
+Vector2 PixelsToNDC(int x, int y) { // Convert On Screen Pixels into normalized coordinates -- part of raycasting
+    int ndcX = ((2 * x) / ViewportWidth) - 1;
+    int ndcY = 1 - ((2 * y) / ViewportHeight);
+
+    return Vector2(ndcX, ndcY);
 }
 
 int main() {
