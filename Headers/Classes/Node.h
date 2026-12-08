@@ -46,6 +46,10 @@ public:
 
     Vec3 GetScale();
 
+    void SetScale(const Vec3 &scale);
+
+    void AdjustScale(float scale);
+
     Node* FindChild(const std::string& name);
 
     Node *GetParent();

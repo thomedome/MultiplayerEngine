@@ -1,4 +1,6 @@
 #include <iostream>
+#include <limits>
+
 #include "raylib.h"
 #include "config.h"
 
@@ -32,8 +34,8 @@ std::vector<Node*> getAllNodes(Node* root) {
 }
 
 Vector2 PixelsToNDC(int x, int y) { // Convert On Screen Pixels into normalized coordinates -- part of raycasting
-    int ndcX = ((2 * x) / ViewportWidth) - 1;
-    int ndcY = 1 - ((2 * y) / ViewportHeight);
+    float ndcX = ((2 * x) / ViewportWidth) - 1;
+    float ndcY = 1 - ((2 * y) / ViewportHeight);
 
     return Vector2(ndcX, ndcY);
 }
@@ -51,36 +53,99 @@ int main() {
     camera.fovy = 45.0f;                                // Camera field-of-view Y
     camera.projection = CAMERA_PERSPECTIVE;             // Camera mode type
 
+    // Editor Selection Setup
+    Ray editorSelectionRay {}; // Raycast
+    RayCollision editorSelectionRC {}; // Raycast Return Results
+    float closestDistance = std::numeric_limits<float>::infinity(); // Distance Check
+    Node* SelectedNode {};
+
+    // Gizmos Setup
+
     // Basic Setup
     Node Root {"Playspace"};
+
     Node* TestingPart = Root.AddChild("Testing Part", NodeType::Part);
 
     while (!WindowShouldClose()) {
         BeginDrawing();
 
         const float dt = GetFrameTime();
+        const Vector2 mousePosition = GetMousePosition();
+        bool attemptSelectionRay {false};
+        closestDistance = std::numeric_limits<float>::infinity();
 
         ClearBackground(RAYWHITE);
         BeginMode3D(camera);
 
-        if (IsKeyDown(KEY_D)) TestingPart->MovePosition({TestingPartMoveSpeed * dt, 0, 0});
-        if (IsKeyDown(KEY_A)) TestingPart->MovePosition({-TestingPartMoveSpeed * dt, 0, 0});
-        if (IsKeyDown(KEY_W)) TestingPart->MovePosition({0, 0, -TestingPartMoveSpeed * dt});
-        if (IsKeyDown(KEY_S)) TestingPart->MovePosition({0, 0, TestingPartMoveSpeed * dt});
+        if (IsKeyPressed(KEY_E)) { if (SelectedNode != nullptr) SelectedNode->AdjustScale(1.5);};
+        if (IsKeyPressed(KEY_F)) { if (SelectedNode != nullptr) SelectedNode->AdjustScale(.75);};
+
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (!editorSelectionRC.hit) {
+                SelectedNode = nullptr;
+                editorSelectionRay = GetScreenToWorldRay(mousePosition, camera);
+                attemptSelectionRay = true;
+            } else {
+                editorSelectionRC.hit = false;
+            }
+        }
+
+        // Checking Gizmos before Scene Objects
+        if (attemptSelectionRay) {
+
+        }
 
         for (auto& object : getAllNodes(&Root)) {
-            if (object->getInGCQueue()) {
-                destroySelectedNode(object);
+
+            if (attemptSelectionRay) {
+                // Get Object Bounds
+                BoundingBox bounds {
+                    Vector3 {
+                        object->GetPosition().x - object->GetScale().x / 2.f,
+                        object->GetPosition().y - object->GetScale().y / 2.f,
+                        object->GetPosition().z - object->GetScale().z / 2.f
+                    },
+                    Vector3 {
+                        object->GetPosition().x + object->GetScale().x / 2.f,
+                        object->GetPosition().y + object->GetScale().y / 2.f,
+                        object->GetPosition().z + object->GetScale().z / 2.f
+                    }
+                };
+
+                editorSelectionRC = GetRayCollisionBox(editorSelectionRay, bounds);
+
+                if (editorSelectionRC.hit && editorSelectionRC.distance < closestDistance) {
+                    SelectedNode = object;
+                    closestDistance = editorSelectionRC.distance;
+                    editorSelectionRC.hit = false;
+                    std::cout << "Selected New Node!" << std::endl;
+
+                    // Cancel rest of loop as selected object found
+                    // attemptSelectionRay = false;
+                }
             }
 
             if (object->GetNodeType() == NodeType::Part) {
                 Vec3 Scale = object->GetScale();
                 Vec3 Position = object->GetPosition();
                 DrawCube(Vector3 {Position.x, Position.y, Position.z},Scale.x, Scale.y, Scale.z, LIGHTGRAY);
+                if (SelectedNode == object) {
+                    DrawCubeWires({Position.x, Position.y, Position.z}, Scale.x, Scale.y, Scale.z, BLUE);
+
+                    // Gizmos - Movement
+                    DrawCube({Position.x + 2, Position.y, Position.z}, 2, .25, .25, RED); // Right Side X
+                }
             }
 
-            DrawGrid(10, 1.0f);
+            if (object->getInGCQueue()) {
+                destroySelectedNode(object);
+            }
         }
+
+        // Stop raycast check attempts
+        attemptSelectionRay = false;
+
+        DrawGrid(10, 1.0f);
 
         EndMode3D();
         EndDrawing();

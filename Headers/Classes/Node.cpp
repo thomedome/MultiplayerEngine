@@ -76,3 +76,11 @@ NodeType Node::GetNodeType() {
 Vec3 Node::GetScale() {
     return LocalTransform.Scale;
 }
+
+void Node::SetScale(const Vec3 &scale) {
+    LocalTransform.Scale = scale;
+}
+
+void Node::AdjustScale(const float scale) {
+    LocalTransform.Scale = LocalTransform.Scale * scale;
+}
