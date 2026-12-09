@@ -8,6 +8,7 @@
 #include "../../../config.h"
 
 #include <cmath>
+#include <iostream>
 
 namespace {
     Vector3 GetHandlePosition(Node* selected, DragAxis axis) {
@@ -18,6 +19,9 @@ namespace {
                 break;
             case DragAxis::Z:
                 return {position.x, position.y, position.z + 2.f};
+                break;
+            case DragAxis::Y:
+                return {position.x, position.y + 2.f, position.z};
                 break;
             default:
                 return {position.x, position.y, position.z + 2.f};
@@ -33,7 +37,7 @@ namespace {
 
         const Vector3 halfSize {
             axis == DragAxis::X ? halfLength : halfWidth,
-            halfWidth,
+            axis == DragAxis::Y ? halfLength : halfWidth,
             axis == DragAxis::Z ? halfLength : halfWidth
         };
 
@@ -70,6 +74,26 @@ namespace {
 
         return true;
     }
+
+    bool IntersectVerticalPlane(Ray ray, float planeZ, Vector3& hit) {
+        if (std::abs(ray.direction.z) < 0.0001f) {
+            return false;
+        }
+
+        const float t = (planeZ - ray.position.z) / ray.direction.z;
+
+        if (t < 0.f) {
+            return false;
+        }
+
+        hit = {
+            ray.position.x + ray.direction.x * t,
+            ray.position.y + ray.direction.y * t,
+            planeZ
+        };
+
+        return true;
+    }
 }
 
 bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray) {
@@ -79,6 +103,7 @@ bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray) {
 
     const RayCollision hitX = GetRayCollisionBox(ray, GetHandleBounds(selected, DragAxis::X));
     const RayCollision hitZ = GetRayCollisionBox(ray, GetHandleBounds(selected, DragAxis::Z));
+    const RayCollision hitY = GetRayCollisionBox(ray, GetHandleBounds(selected, DragAxis::Y));
 
     DragAxis clickedAxis = DragAxis::None;
 
@@ -86,6 +111,8 @@ bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray) {
         clickedAxis = DragAxis::X;
     } else if (hitZ.hit) {
         clickedAxis = DragAxis::Z;
+    } else if (hitY.hit) {
+        clickedAxis = DragAxis::Y;
     }
 
     if (clickedAxis == DragAxis::None) {
@@ -96,8 +123,11 @@ bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray) {
 
     gizmo.dragStartPosition = {position.x, position.y, position.z};
     gizmo.dragPlaneY = position.y;
+    gizmo.dragPlaneZ = position.z;
 
     if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
+        gizmo.axis = DragAxis::None;
+    } else if (!IntersectVerticalPlane(ray, gizmo.dragPlaneZ, gizmo.dragStartHit)) {
         gizmo.axis = DragAxis::None;
     }
 
@@ -115,9 +145,32 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
 
     Vector3 currentHit {};
 
-    if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, currentHit)) {
-        return;
+    switch (gizmo.axis) {
+        case DragAxis::X: {
+            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
+                return;
+            }
+            break;
+        }
+        case DragAxis::Z: {
+            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
+                return;
+            }
+            break;
+        }
+        case DragAxis::Y: {
+            if (!IntersectVerticalPlane(ray, gizmo.dragPlaneZ, gizmo.dragStartHit)) {
+                return;
+            }
+            break;
+        }
+        default:
+            return;
     }
+
+    // if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
+    //     return;
+    // }
 
     if (gizmo.axis == DragAxis::X) {
         const float desiredX = gizmo.dragStartPosition.x + currentHit.x - gizmo.dragStartHit.x;
@@ -127,8 +180,13 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
     } else if (gizmo.axis == DragAxis::Z) {
         const float desiredZ = gizmo.dragStartPosition.z + currentHit.z - gizmo.dragStartHit.z;
         const float movementZ = desiredZ - selected->GetPosition().z;
-
+        std::cout << desiredZ << std::endl;
         selected->MovePosition({0.f, 0.f, movementZ});
+    } else if (gizmo.axis == DragAxis::Y) {
+        const float desiredY = gizmo.dragStartPosition.y + currentHit.y - gizmo.dragStartHit.y;
+        const float movementY = desiredY - selected->GetPosition().y;
+
+        selected->MovePosition({0.f, movementY, 0.f});
     }
 }
 
@@ -137,7 +195,9 @@ void DrawMoveGizmo(const MoveGizmo& gizmo, Node* selected) {
 
     const Color colourX = (gizmo.axis == DragAxis::X) ? MAROON : RED;
     const Color colourZ = (gizmo.axis == DragAxis::Z) ? DARKBLUE : BLUE;
+    const Color colourY = (gizmo.axis == DragAxis::Y) ? DARKGREEN : GREEN;
 
     DrawCube(GetHandlePosition(selected, DragAxis::X), MovementGizmoLong, MovementGizmoShort, MovementGizmoShort, colourX);
     DrawCube(GetHandlePosition(selected, DragAxis::Z), MovementGizmoShort, MovementGizmoShort, MovementGizmoLong, colourZ);
+    DrawCube(GetHandlePosition(selected, DragAxis::Y), MovementGizmoShort, MovementGizmoLong, MovementGizmoShort, colourY);
 }

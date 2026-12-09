@@ -17,6 +17,7 @@ struct MoveGizmo
     Vector3 dragStartPosition {};
     Vector3 dragStartHit {};
     float dragPlaneY = 0.f;
+    float dragPlaneZ = 0.f;
 };
 
 bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray);
