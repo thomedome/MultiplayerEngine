@@ -115,7 +115,6 @@ int main() {
                     closestDistance = editorSelectionRC.distance;
                     editorSelectionRC.hit = false;
                     objectSelectedThisFrame = true;
-                    std::cout << "Selected New Node!" << std::endl;
 
                 }
             }

@@ -147,19 +147,19 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
 
     switch (gizmo.axis) {
         case DragAxis::X: {
-            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
+            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, currentHit)) {
                 return;
             }
             break;
         }
         case DragAxis::Z: {
-            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
+            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, currentHit)) {
                 return;
             }
             break;
         }
         case DragAxis::Y: {
-            if (!IntersectVerticalPlane(ray, gizmo.dragPlaneZ, gizmo.dragStartHit)) {
+            if (!IntersectVerticalPlane(ray, gizmo.dragPlaneZ, currentHit)) {
                 return;
             }
             break;
@@ -167,10 +167,6 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
         default:
             return;
     }
-
-    // if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
-    //     return;
-    // }
 
     if (gizmo.axis == DragAxis::X) {
         const float desiredX = gizmo.dragStartPosition.x + currentHit.x - gizmo.dragStartHit.x;
@@ -180,7 +176,7 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
     } else if (gizmo.axis == DragAxis::Z) {
         const float desiredZ = gizmo.dragStartPosition.z + currentHit.z - gizmo.dragStartHit.z;
         const float movementZ = desiredZ - selected->GetPosition().z;
-        std::cout << desiredZ << std::endl;
+        
         selected->MovePosition({0.f, 0.f, movementZ});
     } else if (gizmo.axis == DragAxis::Y) {
         const float desiredY = gizmo.dragStartPosition.y + currentHit.y - gizmo.dragStartHit.y;
