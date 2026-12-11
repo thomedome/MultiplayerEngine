@@ -29,6 +29,7 @@ void EditorCamera::Update(const float dt) {
         return;
     }
 
+    // Cam Panning
     const Vector2 mouseDelta = GetMouseDelta();
 
     yaw += mouseDelta.x * mouseSensitivity;
@@ -41,6 +42,22 @@ void EditorCamera::Update(const float dt) {
 
     camera.target = Vector3(camera.position.x + directionX, camera.position.y + directionY, camera.position.z + directionZ);
 
+
+    // Cam Movement
+
+    Vector3 cameraForward {directionX, directionY, directionZ};
+
+    if (IsKeyDown(KEY_W)) {
+        camera.position.x += cameraForward.x * editorCamMoveSpeed * dt;
+        camera.position.y += cameraForward.y * editorCamMoveSpeed * dt;
+        camera.position.z += cameraForward.z * editorCamMoveSpeed * dt;
+    }
+
+    if (IsKeyDown(KEY_S)) {
+        camera.position.x -= cameraForward.x * editorCamMoveSpeed * dt;
+        camera.position.y -= cameraForward.y * editorCamMoveSpeed * dt;
+        camera.position.z -= cameraForward.z * editorCamMoveSpeed * dt;
+    }
 }
 
 EditorCamera::EditorCamera() {
