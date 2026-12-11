@@ -3,6 +3,7 @@
 
 #include "raylib.h"
 #include "config.h"
+#include "Headers/Classes/EditorCamera.h"
 
 #include "Headers/Classes/Node.h"
 #include "Headers/Classes/MoveGizmo.h"
@@ -42,17 +43,10 @@ std::vector<Node*> getAllNodes(Node* root) {
 }
 
 int main() {
-
     InitWindow(ViewportWidth, ViewportHeight, "thomedome's game engine");
     SetTargetFPS(60);
 
-    // no shame, ripped STRAIGHT from raylib examples
-    Camera3D camera = {};
-    camera.position = {0.0f, 10.0f, 10.0f};  // Camera position
-    camera.target = {0.0f, 0.0f, 0.0f};      // Camera looking at point
-    camera.up = {0.0f, 1.0f, 0.0f};          // Camera up vector (rotation towards target)d
-    camera.fovy = 45.0f;                                // Camera field-of-view Y
-    camera.projection = CAMERA_PERSPECTIVE;             // Camera mode type
+    EditorCamera editorCamera {};
 
     // Editor Selection Setup
     Ray editorSelectionRay {}; // Raycast
@@ -76,14 +70,17 @@ int main() {
         closestDistance = std::numeric_limits<float>::infinity();
         bool objectSelectedThisFrame {false};
 
+        editorCamera.Update(dt);
+
+        Camera3D camera = editorCamera.GetCamera();
+
         ClearBackground(RAYWHITE);
         BeginMode3D(camera);
 
         if (IsKeyPressed(KEY_E)) { if (SelectedNode != nullptr) SelectedNode->AdjustScale(1.5);};
         if (IsKeyPressed(KEY_F)) { if (SelectedNode != nullptr) SelectedNode->AdjustScale(.75);};
 
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-        {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             editorSelectionRay = GetScreenToWorldRay(mousePosition, camera);
             attemptSelectionRay = !TryBeginDrag(MovementGizmo, SelectedNode, editorSelectionRay);
         }
@@ -144,7 +141,7 @@ int main() {
         // Stop raycast check attempts
         attemptSelectionRay = false;
 
-        DrawGrid(10, 1.0f);
+        DrawGrid(1000, 1.0f);
 
         EndMode3D();
         EndDrawing();

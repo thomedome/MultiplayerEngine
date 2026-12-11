@@ -24,6 +24,8 @@ add_executable(untitled1
         config.h
         Headers/Classes/Source/MoveGizmo.cpp
         Headers/Classes/MoveGizmo.h
+        Headers/Classes/Source/EditorCamera.cpp
+        Headers/Classes/EditorCamera.h
 )
 
 target_link_libraries(untitled1 PRIVATE raylib)

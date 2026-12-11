@@ -10,6 +10,8 @@ constexpr int ViewportHeight = 600;
 
 constexpr float TestingPartMoveSpeed = 3.f;
 
+inline float mouseSensitivity = 0.001f;
+
 // Gizmo Sizing
 
 constexpr float MovementGizmoLong = 2.f;

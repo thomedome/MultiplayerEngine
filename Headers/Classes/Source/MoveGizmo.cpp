@@ -101,6 +101,8 @@ bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray) {
 
     if (selected == nullptr) {return false;}
 
+    // Collision Checks
+
     const RayCollision hitX = GetRayCollisionBox(ray, GetHandleBounds(selected, DragAxis::X));
     const RayCollision hitZ = GetRayCollisionBox(ray, GetHandleBounds(selected, DragAxis::Z));
     const RayCollision hitY = GetRayCollisionBox(ray, GetHandleBounds(selected, DragAxis::Y));
@@ -121,15 +123,17 @@ bool TryBeginDrag(MoveGizmo& gizmo, Node* selected, Ray ray) {
 
     const Vec3 position = selected->GetPosition();
 
+    // Get Starting Mouse Drag Pos
     gizmo.dragStartPosition = {position.x, position.y, position.z};
     gizmo.dragPlaneY = position.y;
     gizmo.dragPlaneZ = position.z;
 
-    if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit)) {
-        gizmo.axis = DragAxis::None;
-    } else if (!IntersectVerticalPlane(ray, gizmo.dragPlaneZ, gizmo.dragStartHit)) {
-        gizmo.axis = DragAxis::None;
-    }
+    bool validHit = false;
+
+    if (clickedAxis == DragAxis::Y) {validHit = IntersectVerticalPlane(ray, gizmo.dragPlaneZ, gizmo.dragStartHit);}
+    else {validHit = IntersectHorizontalPlane(ray, gizmo.dragPlaneY, gizmo.dragStartHit);}
+
+    if (!validHit) {return false;}
 
     gizmo.axis = clickedAxis;
     return true;
@@ -146,12 +150,7 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
     Vector3 currentHit {};
 
     switch (gizmo.axis) {
-        case DragAxis::X: {
-            if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, currentHit)) {
-                return;
-            }
-            break;
-        }
+        case DragAxis::X:
         case DragAxis::Z: {
             if (!IntersectHorizontalPlane(ray, gizmo.dragPlaneY, currentHit)) {
                 return;
