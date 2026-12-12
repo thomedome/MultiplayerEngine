@@ -40,12 +40,10 @@ void EditorCamera::Update(const float dt) {
     float directionY = std::sin(pitch);
     float directionZ = -std::cos(yaw) * std::cos(pitch);
 
-    camera.target = Vector3(camera.position.x + directionX, camera.position.y + directionY, camera.position.z + directionZ);
-
-
     // Cam Movement
 
     Vector3 cameraForward {directionX, directionY, directionZ};
+    Vector3 cameraRight {std::cos(yaw), 0.f, std::sin(yaw)};
 
     if (IsKeyDown(KEY_W)) {
         camera.position.x += cameraForward.x * editorCamMoveSpeed * dt;
@@ -58,6 +56,18 @@ void EditorCamera::Update(const float dt) {
         camera.position.y -= cameraForward.y * editorCamMoveSpeed * dt;
         camera.position.z -= cameraForward.z * editorCamMoveSpeed * dt;
     }
+
+    if (IsKeyDown(KEY_D)) {
+        camera.position.x += cameraRight.x * editorCamMoveSpeed * dt;
+        camera.position.z += cameraRight.z * editorCamMoveSpeed * dt;
+    }
+
+    if (IsKeyDown(KEY_A)) {
+        camera.position.x -= cameraRight.x * editorCamMoveSpeed * dt;
+        camera.position.z -= cameraRight.z * editorCamMoveSpeed * dt;
+    }
+
+    camera.target = Vector3(camera.position.x + directionX, camera.position.y + directionY, camera.position.z + directionZ);
 }
 
 EditorCamera::EditorCamera() {

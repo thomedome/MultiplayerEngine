@@ -5,8 +5,8 @@
 #ifndef UNTITLED1_CONFIG_H
 #define UNTITLED1_CONFIG_H
 
-constexpr int ViewportWidth = 800;
-constexpr int ViewportHeight = 600;
+constexpr int ViewportWidth = 1280;
+constexpr int ViewportHeight = 720;
 
 inline float mouseSensitivity = 0.003f;
 inline float editorCamMoveSpeed = 15;

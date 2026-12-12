@@ -61,6 +61,10 @@ int main() {
     Node Root {"Playspace"};
     Node* TestingPart = Root.AddChild("Testing Part", NodeType::Part);
 
+    Node* TestingPart2 = Root.AddChild("Testing Part", NodeType::Part);
+    Node* TestingPart3 = TestingPart2->AddChild("Testing Part", NodeType::Part);
+    TestingPart3->MovePosition({3, 0, 0});
+
     while (!WindowShouldClose()) {
         BeginDrawing();
 
