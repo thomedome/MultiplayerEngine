@@ -2,6 +2,7 @@
 #include <limits>
 
 #include "raylib.h"
+#include "Headers/Classes/Source/raygui.h"
 #include "config.h"
 #include "Headers/Classes/EditorCamera.h"
 
@@ -46,6 +47,8 @@ int main() {
     InitWindow(ViewportWidth, ViewportHeight, "thomedome's game engine");
     SetTargetFPS(60);
 
+    RenderTexture2D GameViewport = LoadRenderTexture(GameViewportWidth, GameViewportHeight);
+
     EditorCamera editorCamera {};
 
     // Editor Selection Setup
@@ -66,7 +69,6 @@ int main() {
     TestingPart3->MovePosition({3, 0, 0});
 
     while (!WindowShouldClose()) {
-        BeginDrawing();
 
         const float dt = GetFrameTime();
         const Vector2 mousePosition = GetMousePosition();
@@ -75,6 +77,8 @@ int main() {
         bool objectSelectedThisFrame {false};
 
         editorCamera.Update(dt);
+
+        BeginTextureMode(GameViewport);
 
         Camera3D camera = editorCamera.GetCamera();
 
@@ -148,6 +152,12 @@ int main() {
         DrawGrid(1000, 1.0f);
 
         EndMode3D();
+        EndTextureMode();
+
+        BeginDrawing();
+        Rectangle source = {0, 0, static_cast<float>(GameViewport.texture.width), -static_cast<float>(GameViewport.texture.height)};
+        Rectangle dest = {0, 0, static_cast<float>(GameViewportWidth), static_cast<float>(GameViewportHeight)};
+        DrawTexturePro(GameViewport.texture, source, dest, {0, 0}, 0.0f, WHITE);
         EndDrawing();
     }
 

@@ -10,8 +10,6 @@
 #include <cmath>
 #include <iostream>
 
-#include "rlgl.h"
-
 namespace {
     Vector3 GetHandlePosition(Node* selected, DragAxis axis) {
         const Vec3 position = selected->GetPosition();
