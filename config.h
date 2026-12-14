@@ -8,8 +8,8 @@
 constexpr int ViewportWidth = 1280;
 constexpr int ViewportHeight = 720;
 
-constexpr int GameViewportWidth = ViewportWidth / 2;
-constexpr int GameViewportHeight = ViewportHeight / 2;
+constexpr int GameViewportWidth = ViewportWidth / 1.5;
+constexpr int GameViewportHeight = ViewportHeight / 1.5;
 
 inline float mouseSensitivity = 0.003f;
 inline float editorCamMoveSpeed = 15;

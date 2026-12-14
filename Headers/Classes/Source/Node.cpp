@@ -14,8 +14,16 @@ Node* Node::AddChild(const std::string& name, NodeType nt) {
     return child;
 };
 
-Vec3 Node::GetPosition() {
-    Vec3 ParentPosition {WorldTransform.Position};
+Vec3 Node::GetWorldPosition() const {
+    return WorldTransform.Position;
+}
+
+Vec3 Node::GetPosition() const {
+    if (Parent == nullptr) {
+        return LocalTransform.Position;
+    }
+
+    Vec3 ParentPosition {Parent->GetWorldPosition()};
     Vec3 LocalPoisition {LocalTransform.Position};
     return ParentPosition + LocalPoisition;
 }
@@ -30,6 +38,7 @@ void Node::RecursiveMovePosition(const Vec3& position) {
 void Node::MovePosition(const Vec3 &position) { // Moves local pos
     RecursiveMovePosition(position);
 }
+
 
 std::vector<std::unique_ptr<Node>>& Node::GetChildren() {
     return Children;

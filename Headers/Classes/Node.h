@@ -33,7 +33,10 @@ public:
     {}
 
     Node* AddChild(const std::string& name, NodeType nt);
-    Vec3 GetPosition(); // returns transform + local transform position
+
+    Vec3 GetWorldPosition() const;
+
+    Vec3 GetPosition() const; // returns transform + local transform position
     void RecursiveMovePosition(const Vec3 &position);
 
     void PrintChildren(); // Debug to list all children & position

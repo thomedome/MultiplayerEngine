@@ -11,18 +11,21 @@
 #include "raylib.h"
 #include "../../../config.h"
 
-void EditorCamera::Update(const float dt) {
-    const bool wantsToNavigate = IsWindowFocused() && IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
+void EditorCamera::Update(const float dt, bool mouseInVPBounds) {
+    const bool wantsToNavigate = IsWindowFocused() && IsMouseButtonDown(MOUSE_BUTTON_RIGHT) ;
 
     if (wantsToNavigate != isNavigating) {
         isNavigating = wantsToNavigate;
 
         if (isNavigating) {
+            const Vector2 mousePosition = GetMousePosition();
+            lastMousePosition = mousePosition;
             DisableCursor();
             return;
         }
 
         EnableCursor();
+        SetMousePosition(lastMousePosition.x , lastMousePosition.y);
     }
 
     if (!isNavigating) {
@@ -34,7 +37,7 @@ void EditorCamera::Update(const float dt) {
 
     yaw += mouseDelta.x * mouseSensitivity;
     pitch -= mouseDelta.y * mouseSensitivity;
-    pitch = std::clamp(pitch, -89.f * DEG2RAD, 89.f - DEG2RAD);
+    pitch = std::clamp(pitch, -89.f * DEG2RAD, 89.f * DEG2RAD);
 
     float directionX = std::sin(yaw) * std::cos(pitch);
     float directionY = std::sin(pitch);

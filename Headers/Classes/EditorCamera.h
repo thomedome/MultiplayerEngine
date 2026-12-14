@@ -15,10 +15,12 @@ class EditorCamera {
     float yaw = 0.f;
     float pitch = 0.f;
 
+    Vector2 lastMousePosition {0.f, 0.f};
+
     public:
     EditorCamera();
 
-    void Update(const float dt);
+    void Update(float dt, bool mouseInVPBounds);
     Camera3D& GetCamera();
 };
 

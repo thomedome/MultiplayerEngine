@@ -16,7 +16,7 @@
 // I know, I'm a dunce.
 // Sue me.
 
-void recursiveGetNodes(Node* node, std::vector<Node*>& result) {
+static void recursiveGetNodes(Node* node, std::vector<Node*>& result) {
     if (node == nullptr) {
         return;
     }
@@ -27,7 +27,7 @@ void recursiveGetNodes(Node* node, std::vector<Node*>& result) {
     }
 }
 
-void destroySelectedNode(Node*& SelectedNode) {
+static void destroySelectedNode(Node*& SelectedNode) {
     if (!SelectedNode || !SelectedNode->GetParent()) return; // Don't delete root
 
     auto& siblings = SelectedNode->GetParent()->GetChildren();
@@ -37,7 +37,12 @@ void destroySelectedNode(Node*& SelectedNode) {
     });
 }
 
-std::vector<Node*> getAllNodes(Node* root) {
+static Ray getViewportRelativeRay(const Vector2& mousePosition, const Camera3D& camera) {
+    Ray ray = GetScreenToWorldRayEx(mousePosition, camera, GameViewportWidth, GameViewportHeight);
+    return ray;
+}
+
+static std::vector<Node*> getAllNodes(Node* root) {
     std::vector<Node*> result;
     recursiveGetNodes(root, result);
     return result;
@@ -56,6 +61,9 @@ int main() {
     RayCollision editorSelectionRC {}; // Raycast Return Results
     float closestDistance = std::numeric_limits<float>::infinity(); // Distance Check
     Node* SelectedNode {};
+    Rectangle playspaceViewportBounds {
+        0.f, 0.f, static_cast<float>(GameViewportWidth), static_cast<float>(GameViewportHeight)
+    };
 
     // Gizmos Setup
     MoveGizmo MovementGizmo {};
@@ -72,11 +80,13 @@ int main() {
 
         const float dt = GetFrameTime();
         const Vector2 mousePosition = GetMousePosition();
+        Vector2 viewportRelativeMousePosition {mousePosition.x - playspaceViewportBounds.x, mousePosition.y - playspaceViewportBounds.y};
         bool attemptSelectionRay {false};
         closestDistance = std::numeric_limits<float>::infinity();
         bool objectSelectedThisFrame {false};
+        bool mouseInVPBounds {CheckCollisionPointRec(mousePosition, playspaceViewportBounds)};
 
-        editorCamera.Update(dt);
+        editorCamera.Update(dt, mouseInVPBounds);
 
         BeginTextureMode(GameViewport);
 
@@ -88,12 +98,12 @@ int main() {
         if (IsKeyPressed(KEY_E)) { if (SelectedNode != nullptr) SelectedNode->AdjustScale(1.5);};
         if (IsKeyPressed(KEY_F)) { if (SelectedNode != nullptr) SelectedNode->AdjustScale(.75);};
 
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            editorSelectionRay = GetScreenToWorldRay(mousePosition, camera);
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && mouseInVPBounds) {
+            editorSelectionRay = getViewportRelativeRay(mousePosition, camera);
             attemptSelectionRay = !TryBeginDrag(MovementGizmo, SelectedNode, editorSelectionRay);
         }
 
-        UpdateDrag(MovementGizmo, SelectedNode, GetScreenToWorldRay(mousePosition, camera));
+        UpdateDrag(MovementGizmo, SelectedNode, getViewportRelativeRay(mousePosition, camera));
 
         for (auto& object : getAllNodes(&Root)) {
 
