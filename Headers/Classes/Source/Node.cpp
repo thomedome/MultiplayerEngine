@@ -31,6 +31,7 @@ Node* Node::AddChild(const std::string& name, NodeType nt) {
 
         default: {
             std::cerr << "Node::AddChild(): Unknown Node Type" << std::endl;
+            return nullptr;
         }
     }
 };

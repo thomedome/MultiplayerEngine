@@ -1,0 +1,20 @@
+//
+// Created by win11 on 14/12/2026.
+//
+
+#ifndef UNTITLED1_SCRIPTSERVICE_H
+#define UNTITLED1_SCRIPTSERVICE_H
+#include <memory>
+#include <vector>
+
+#include "Script.h"
+
+class ScriptService {
+    void OnBegin();
+    // void OnTick();
+
+    std::vector<std::unique_ptr<ScriptNode*>> scriptsInGame;
+};
+
+
+#endif //UNTITLED1_SCRIPTSERVICE_H

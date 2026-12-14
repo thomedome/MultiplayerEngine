@@ -12,7 +12,17 @@ FetchContent_Declare(
         GIT_SHALLOW TRUE
 )
 
-FetchContent_MakeAvailable(raylib)
+FetchContent_Declare(
+        luau
+        GIT_REPOSITORY  https://github.com/luau-lang/luau.git
+        GIT_TAG 0.750
+        GIT_SHALLOW TRUE
+)
+
+set(LUAU_BUILD_CLI OFF CACHE BOOL "" FORCE)
+set(LUAU_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(raylib luau)
 
 add_executable(untitled1
         main.cpp
@@ -28,8 +38,10 @@ add_executable(untitled1
         Headers/Classes/EditorCamera.h
         Headers/Classes/Source/HierarchyPanel.cpp
         Headers/Classes/HierarchyPanel.h
-        Headers/Classes/Script.cpp
+        Headers/Classes/Source/Script.cpp
         Headers/Classes/Script.h
+        Headers/Classes/ScriptService.cpp
+        Headers/Classes/ScriptService.h
 )
 
-target_link_libraries(untitled1 PRIVATE raylib)
+target_link_libraries(untitled1 PRIVATE raylib Luau.Compiler Luau.VM)
