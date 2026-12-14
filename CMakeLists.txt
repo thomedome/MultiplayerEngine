@@ -40,7 +40,7 @@ add_executable(untitled1
         Headers/Classes/HierarchyPanel.h
         Headers/Classes/Source/Script.cpp
         Headers/Classes/Script.h
-        Headers/Classes/ScriptService.cpp
+        Headers/Classes/Source/ScriptService.cpp
         Headers/Classes/ScriptService.h
 )
 

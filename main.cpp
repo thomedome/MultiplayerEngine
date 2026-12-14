@@ -4,6 +4,7 @@
 #include "raylib.h"
 #include "Headers/Classes/Source/raygui.h"
 #include "config.h"
+#include "lua.h"
 #include "Headers/Classes/EditorCamera.h"
 #include "Headers/Classes/HierarchyPanel.h"
 
