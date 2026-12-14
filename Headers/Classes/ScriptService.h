@@ -7,11 +7,14 @@
 #include <memory>
 #include <vector>
 
+#include "lua.h"
 #include "Script.h"
 
 struct ScriptService {
     void OnBegin();
     // void OnTick();
+
+    void RunScript(ScriptNode &script);
 
     void Test();
 

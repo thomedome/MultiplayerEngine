@@ -14,6 +14,8 @@
 // Notes
 // Total Transform = Transform + LocalTransform
 
+class ScriptNode;
+
 class Node {
 protected:
     TransformComponent WorldTransform{}; // Parent Position (the default position when spawning a descendant, is TotalTransform)
@@ -36,6 +38,7 @@ public:
     {}
 
     Node* AddChild(const std::string& name, NodeType nt);
+    ScriptNode* AddScript(const std::string& name);
 
     Vec3 GetWorldPosition() const;
 

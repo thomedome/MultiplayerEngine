@@ -1,2 +1,1 @@
-print("hello from luau file")
-EngineTest()
+owner:MovePosition(vector.create(5, 0, 0))

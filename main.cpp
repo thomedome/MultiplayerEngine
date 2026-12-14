@@ -77,15 +77,15 @@ int main() {
     HierarchyPanel HP {};
     Node* TestingPart = Root.AddChild("Testing Part 1", NodeType::Part);
 
-    Node* ScriptTest = TestingPart->AddChild("Script", NodeType::Script);
+    ScriptNode* ScriptTest = TestingPart->AddScript("Script");
+    ScriptTest->filePath = "../scripts/hello.luau";
     ScriptService scripts;
-    scripts.Test();
+    scripts.RunScript(*ScriptTest);
 
     while (!WindowShouldClose()) {
 
         const float dt = GetFrameTime();
         const Vector2 mousePosition = GetMousePosition();
-        Vector2 viewportRelativeMousePosition {mousePosition.x - playspaceViewportBounds.x, mousePosition.y - playspaceViewportBounds.y};
         bool attemptSelectionRay {false};
         closestDistance = std::numeric_limits<float>::infinity();
         bool objectSelectedThisFrame {false};
