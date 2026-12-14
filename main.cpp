@@ -5,9 +5,11 @@
 #include "Headers/Classes/Source/raygui.h"
 #include "config.h"
 #include "Headers/Classes/EditorCamera.h"
+#include "Headers/Classes/HierarchyPanel.h"
 
 #include "Headers/Classes/Node.h"
 #include "Headers/Classes/MoveGizmo.h"
+#include "Headers/Classes/Script.h"
 
 // General warning to ye who reading this
 // I made a Vec3 Data Type before importing raylib which has a Vector3 struct already
@@ -69,12 +71,11 @@ int main() {
     MoveGizmo MovementGizmo {};
 
     // Basic Setup
-    Node Root {"Playspace"};
-    Node* TestingPart = Root.AddChild("Testing Part", NodeType::Part);
+    Node Root {"Playspace", {0, 0, 0}, nullptr, NodeType::Container};
+    HierarchyPanel HP {};
+    Node* TestingPart = Root.AddChild("Testing Part 1", NodeType::Part);
 
-    Node* TestingPart2 = Root.AddChild("Testing Part", NodeType::Part);
-    Node* TestingPart3 = TestingPart2->AddChild("Testing Part", NodeType::Part);
-    TestingPart3->MovePosition({3, 0, 0});
+    Node* ScriptTest = TestingPart->AddChild("Script", NodeType::Script);
 
     while (!WindowShouldClose()) {
 
@@ -169,6 +170,8 @@ int main() {
         Rectangle dest = {0, 0, static_cast<float>(GameViewportWidth), static_cast<float>(GameViewportHeight)};
         DrawTexturePro(GameViewport.texture, source, dest, {0, 0}, 0.0f, WHITE);
         EndDrawing();
+
+        HP.Draw(Root, SelectedNode);
     }
 
     CloseWindow();

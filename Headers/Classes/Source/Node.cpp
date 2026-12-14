@@ -6,12 +6,33 @@
 
 #include <iostream>
 
-Node* Node::AddChild(const std::string& name, NodeType nt) {
-    std::unique_ptr<Node> newNode = std::make_unique<Node>(name, Vec3{0, 0, 0}, this, nt); // Create new Node
-    Node* child = newNode.get();
+#include "../Script.h"
 
-    Children.push_back(std::move(newNode)); // Add to children &
-    return child;
+Node* Node::AddChild(const std::string& name, NodeType nt) {
+    switch (nt) {
+        case NodeType::Part:
+        case NodeType::Container: {
+            std::unique_ptr<Node> newNode = std::make_unique<Node>(name, Vec3{0, 0, 0}, this, nt); // Create new Node
+            Node* child = newNode.get();
+
+            Children.push_back(std::move(newNode)); // Add to children &
+            return child;
+            break;
+        }
+
+        case NodeType::Script: {
+            std::unique_ptr<ScriptNode> newScriptNode = std::make_unique<ScriptNode>(); // Create new Node
+            Node* childScript = newScriptNode.get();
+
+            Children.push_back(std::move(newScriptNode)); // Add to children &
+            return childScript;
+            break;
+        }
+
+        default: {
+            std::cerr << "Node::AddChild(): Unknown Node Type" << std::endl;
+        }
+    }
 };
 
 Vec3 Node::GetWorldPosition() const {

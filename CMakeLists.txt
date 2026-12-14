@@ -26,6 +26,10 @@ add_executable(untitled1
         Headers/Classes/MoveGizmo.h
         Headers/Classes/Source/EditorCamera.cpp
         Headers/Classes/EditorCamera.h
+        Headers/Classes/Source/HierarchyPanel.cpp
+        Headers/Classes/HierarchyPanel.h
+        Headers/Classes/Script.cpp
+        Headers/Classes/Script.h
 )
 
 target_link_libraries(untitled1 PRIVATE raylib)

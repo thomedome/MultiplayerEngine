@@ -6,7 +6,9 @@
 #define UNTITLED1_ENUMS_H
 
 enum NodeType {
-    Part
+    Part,
+    Container, // Used for objects like folders, services (Playspace / any future folder-like things) - removes usage of gizmos
+    Script
 };
 
 #endif //UNTITLED1_ENUMS_H

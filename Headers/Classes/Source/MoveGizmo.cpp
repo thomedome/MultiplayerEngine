@@ -187,6 +187,7 @@ void UpdateDrag(MoveGizmo& gizmo, Node* selected, const Ray &ray) {
 
 void DrawMoveGizmo(const MoveGizmo& gizmo, Node* selected) {
     if (selected == nullptr) {return;}
+    if (selected->GetNodeType() != NodeType::Part) {return;}
 
     const Color colourX = (gizmo.axis == DragAxis::X) ? MAROON : RED;
     const Color colourZ = (gizmo.axis == DragAxis::Z) ? DARKBLUE : BLUE;

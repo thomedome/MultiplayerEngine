@@ -15,6 +15,7 @@
 // Total Transform = Transform + LocalTransform
 
 class Node {
+protected:
     TransformComponent WorldTransform{}; // Parent Position (the default position when spawning a descendant, is TotalTransform)
     TransformComponent LocalTransform{}; // Transform adjusted from parent
     std::vector<std::unique_ptr<Node>> Children;
@@ -24,6 +25,8 @@ class Node {
 
 public:
     std::string Name;
+
+    virtual ~Node() = default;
 
     Node(std::string name, Vec3 position = {0, 0, 0}, Node* parent = nullptr, NodeType nt = NodeType::Part)
         : Name(std::move(name)),
