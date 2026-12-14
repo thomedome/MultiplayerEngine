@@ -9,9 +9,11 @@
 
 #include "Script.h"
 
-class ScriptService {
+struct ScriptService {
     void OnBegin();
     // void OnTick();
+
+    void Test();
 
     std::vector<std::unique_ptr<ScriptNode*>> scriptsInGame;
 };

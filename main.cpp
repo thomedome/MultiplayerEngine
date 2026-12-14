@@ -10,6 +10,7 @@
 #include "Headers/Classes/Node.h"
 #include "Headers/Classes/MoveGizmo.h"
 #include "Headers/Classes/Script.h"
+#include "Headers/Classes/ScriptService.h"
 
 // General warning to ye who reading this
 // I made a Vec3 Data Type before importing raylib which has a Vector3 struct already
@@ -76,6 +77,8 @@ int main() {
     Node* TestingPart = Root.AddChild("Testing Part 1", NodeType::Part);
 
     Node* ScriptTest = TestingPart->AddChild("Script", NodeType::Script);
+    ScriptService scripts;
+    scripts.Test();
 
     while (!WindowShouldClose()) {
 
